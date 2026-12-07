@@ -805,6 +805,7 @@ members = [
     "crates/backend/optimizer/path/costsize",
     "crates/backend/optimizer/path/equivclass",
     "crates/backend/optimizer/path/indxpath",
+    "crates/backend/optimizer/plan/adaptive",
     "crates/backend/optimizer/plan/planner_seams",
     "crates/backend/optimizer/plan/planner",
     "crates/backend/optimizer/util/pathnode",

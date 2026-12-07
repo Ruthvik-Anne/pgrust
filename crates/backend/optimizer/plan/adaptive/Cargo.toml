@@ -1,0 +1,12 @@
+[package]
+name = "planner_adaptive"
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "planner_adaptive"
+path = "src/lib.rs"
+
+# Deliberately dependency-free: the feedback core is pure std so it can be tested and reasoned about alone.
+[dependencies]
