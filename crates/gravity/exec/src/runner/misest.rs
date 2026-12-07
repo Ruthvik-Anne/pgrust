@@ -1,7 +1,8 @@
 //! Estimate-vs-exact telemetry (PGRUST_GRAVITY_MISEST): glue between a finished pipeline and `planner_adaptive`.
 //! Observe-only. Everything it needs is read after the pipeline ended; it writes one LOG line and nothing else.
 
-use gravity_program::{Breaker, End};
+use gravity_abi::breaker::Breaker;
+use gravity_program::End;
 
 use super::*;
 
