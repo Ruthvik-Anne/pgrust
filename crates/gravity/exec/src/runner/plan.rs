@@ -89,6 +89,8 @@ pub(super) struct RunnerPlan {
     pub(super) nparams: usize,
     /// The program's plan key for the memo's group count (partitioned-record.md §3.12 item 5): a declared owner's.
     key: Option<PlanKey>,
+    /// PGRUST_GRAVITY_MISEST: the statement-bound planned rows per pipeline end (`misest`); `None`: off.
+    est_end: Option<Box<[u64]>>,
     /// The dense key domain the group-by kernel was handed (`None`: hashed only), for the census.
     dense: Option<(i64, i64)>,
     /// The statement's granule relations, resolved once here on the leader and read by every
@@ -818,7 +820,7 @@ impl RunnerPlan {
         }
         let sorted_emits = program.v4.as_deref().is_some_and(|d| d.protos.iter().any(|q| q.kind == gravity_program::protos::ProtoKind::EmitRuns));
         let spare = Spare { dense_of, rows_of, cosplit, owners };
-        Ok(RunnerPlan { bitmaps, leaves, ranges, snap: snap.clone(), pulled: Default::default(), late, late_exprs, late_mcx: mcx, v4, toast, program, widths, claims, partitions, sorted_emits, emit_leader: Default::default(), drains, drain_leader: Default::default(), text_groups, hash_build, hash_aggs, two_pass, pass1, pass2_idx, two: two.map(|(_, d)| d), pass2: pgsync::OnceLock::new(), pass2_rel, pass2_site, admitted: Cell::new((0, 0)), exported: Cell::new(0), top_k, walk, topk_lanes, sections: Cell::new(0), params: words, nulls: word_nulls, nparams, dense, resolved, key: key.filter(|_| !two_pass && desc.is_some()), rerun_sections, spare })
+        Ok(RunnerPlan { bitmaps, leaves, ranges, snap: snap.clone(), pulled: Default::default(), late, late_exprs, late_mcx: mcx, v4, toast, program, widths, claims, partitions, sorted_emits, emit_leader: Default::default(), drains, drain_leader: Default::default(), text_groups, hash_build, hash_aggs, two_pass, pass1, pass2_idx, two: two.map(|(_, d)| d), pass2: pgsync::OnceLock::new(), pass2_rel, pass2_site, admitted: Cell::new((0, 0)), exported: Cell::new(0), top_k, walk, topk_lanes, sections: Cell::new(0), params: words, nulls: word_nulls, nparams, dense, resolved, key: key.filter(|_| !two_pass && desc.is_some()), rerun_sections, spare, est_end: misest::planned(a) })
     }
 
     /// The plan's vectors back to `s` for the level's next plan, the rest of it dropped.
@@ -1263,6 +1265,9 @@ impl Plan for RunnerPlan {
 
     /// After `pipeline` completed: the memo's count, the leader's code-key fold, a top-k run's render.
     fn after_pipeline(&self, pipeline: usize, exec: &mut Exec) -> gravity_driver::Result<()> {
+        if let Some(est) = &self.est_end {
+            misest::observe(est, &self.program, pipeline, exec);
+        }
         let mut set_total = |slot: u8, n: u64| {
             for &(p, _) in self.partitions.iter().filter(|&&(_, s)| s == slot) {
                 if let Claims::Partitions(range, _) = &self.claims[p] {

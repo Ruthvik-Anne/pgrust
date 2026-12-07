@@ -8048,6 +8048,7 @@ dependencies = [
  "pgtz",
  "plancache",
  "plancache_portal_seams",
+ "planner_adaptive",
  "planner_seams",
  "portalmem",
  "postgres_seams",

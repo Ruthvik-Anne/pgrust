@@ -21,6 +21,7 @@ gravity_deps = { path = "../deps" }
 heaptoast = { path = "../../backend/access/heap/heaptoast" }
 numutils = { path = "../../backend/utils/adt/numutils" }
 gravity_abi = { path = "../abi" }
+planner_adaptive = { path = "../../backend/optimizer/plan/adaptive" } # runner/misest.rs: q_error for PGRUST_GRAVITY_MISEST
 gravity_driver = { path = "../driver" }
 gravity_hosts = { path = "../hosts" }
 gravity_fn = { path = "../fn" }

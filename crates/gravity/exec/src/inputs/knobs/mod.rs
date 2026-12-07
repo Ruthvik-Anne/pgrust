@@ -6,6 +6,7 @@ pub mod dump;
 pub mod feedback_file;
 pub mod grant;
 pub mod lowerer;
+pub mod misest;
 pub mod perfmap;
 pub mod room;
 pub mod seam;
@@ -29,7 +30,7 @@ pub struct Knob {
 }
 
 /// Every feature file's rows, in file order.
-pub const TABLES: &[&[Knob]] = &[diag::KNOBS, dump::KNOBS, grant::KNOBS, lowerer::KNOBS, perfmap::KNOBS, room::KNOBS, seam::KNOBS, tier0::KNOBS, width::KNOBS];
+pub const TABLES: &[&[Knob]] = &[diag::KNOBS, dump::KNOBS, grant::KNOBS, lowerer::KNOBS, misest::KNOBS, perfmap::KNOBS, room::KNOBS, seam::KNOBS, tier0::KNOBS, width::KNOBS];
 
 pub fn table() -> impl Iterator<Item = &'static Knob> {
     TABLES.iter().flat_map(|t| t.iter())
